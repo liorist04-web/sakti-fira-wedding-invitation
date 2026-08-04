@@ -1,2 +1,472 @@
 # sakti-fira-wedding-invitation
 Wedding invitation
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Undangan Pernikahan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+/* =========================================================================
+   1. VARIABEL WARNA & FONT
+   Ingin ganti warna atau font? Cukup ubah nilai di bawah ini,
+   seluruh halaman akan otomatis mengikuti.
+   ========================================================================= */
+:root{
+  --bg:            #FAF7F0;   /* warna latar utama (ivory lembut) */
+  --bg-alt:        #F1ECDF;   /* warna latar selang-seling */
+  --sage:          #5F6F52;   /* hijau sage - warna utama */
+  --sage-dark:     #3E4A34;   /* hijau sage tua */
+  --gold:          #B08D4F;   /* emas pudar - aksen */
+  --ink:           #2B2A25;   /* warna teks utama */
+  --ink-soft:      #6E6A5D;   /* warna teks sekunder */
+  --line:          #DCD4C0;   /* warna garis pembatas */
+  --white:         #FFFFFF;
+
+  --font-display:  'Cormorant Garamond', serif;
+  --font-body:     'Jost', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:hidden;
+  font-weight:300;
+  letter-spacing:.02em;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;color:var(--sage-dark);}
+.hidden{display:none !important;}
+
+/* wadah halaman: mensimulasikan kartu undangan di layar besar */
+.page{
+  max-width:520px;
+  margin:0 auto;
+  position:relative;
+  background:var(--bg);
+  min-height:100vh;
+  box-shadow:0 0 60px rgba(0,0,0,.08);
+}
+
+.section{padding:88px 32px;position:relative;}
+.section-alt{background:var(--bg-alt);}
+.eyebrow{
+  font-family:var(--font-body);
+  font-size:12px;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+  color:var(--gold);
+  text-align:center;
+  margin-bottom:10px;
+}
+.section h2{
+  font-size:34px;
+  text-align:center;
+  margin-bottom:8px;
+}
+.section > p.lede{
+  text-align:center;
+  color:var(--ink-soft);
+  font-size:15px;
+  max-width:340px;
+  margin:0 auto 44px;
+  line-height:1.7;
+}
+
+/* --- ornamen pembatas daun, elemen tanda tangan desain ini --- */
+.leaf-divider{
+  width:56px;height:56px;margin:0 auto 28px;
+  display:block;
+  color:var(--sage);
+  opacity:.85;
+}
+
+/* reveal saat discroll */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* =========================================================================
+   2. LAYAR SAMPUL / AMPLOP PEMBUKA
+   ========================================================================= */
+#cover{
+  position:fixed;inset:0;
+  max-width:520px;margin:0 auto;
+  background:var(--sage-dark);
+  color:var(--bg);
+  z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  padding:40px;
+  transition:transform 1s cubic-bezier(.65,0,.35,1), opacity .8s ease;
+  overflow:hidden;
+}
+#cover::before{
+  content:"";
+  position:absolute;inset:14px;
+  border:1px solid rgba(250,247,240,.35);
+  pointer-events:none;
+}
+#cover.opened{
+  transform:translateY(-100%);
+  opacity:0;
+  pointer-events:none;
+}
+.cover-eyebrow{font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+.cover-names{font-family:var(--font-display);font-size:46px;color:var(--gold);line-height:1.25;margin-bottom:18px;}
+.cover-names .amp{display:block;font-size:22px;color:var(--gold);font-style:italic;margin:2px 0;}
+.cover-date{font-size:14px;letter-spacing:.1em;color:rgba(250,247,240,.8);margin-bottom:40px;}
+.cover-to{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,247,240,.6);margin-bottom:6px;}
+.cover-guest{font-family:var(--font-display);font-size:22px;margin-bottom:44px;min-height:28px;}
+.btn-open{
+  border:1px solid var(--gold);
+  color:var(--gold);
+  padding:14px 34px;
+  font-size:12px;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  border-radius:999px;
+  display:inline-flex;align-items:center;gap:10px;
+  transition:background .3s ease, color .3s ease;
+}
+.btn-open:hover{background:var(--gold);color:var(--sage-dark);}
+.btn-open svg{width:16px;height:16px;}
+
+/* =========================================================================
+   3. HERO
+   ========================================================================= */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  padding:60px 32px;
+  position:relative;
+}
+.hero-eyebrow{font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;}
+.hero-names{font-family:var(--font-display);font-size:56px;line-height:1.15;color:var(--sage-dark);}
+.hero-names .amp{display:block;font-size:26px;font-style:italic;color:var(--gold);margin:6px 0;}
+.hero-date{margin-top:26px;font-size:15px;letter-spacing:.08em;color:var(--ink-soft);}
+.hero-quote{
+  margin-top:46px;
+  font-family:var(--font-display);
+  font-style:italic;
+  font-size:17px;
+  line-height:1.8;
+  color:var(--ink-soft);
+  max-width:320px;
+}
+.hero-quote span{display:block;margin-top:10px;font-size:13px;font-style:normal;letter-spacing:.1em;color:var(--gold);}
+
+/* =========================================================================
+   4. MEMPELAI
+   ========================================================================= */
+.couple-wrap{display:flex;flex-direction:column;gap:40px;}
+.couple-card{text-align:center;}
+.couple-photo{
+  width:168px;height:168px;border-radius:50%;
+  object-fit:cover;
+  margin:0 auto 22px;
+  border:1px solid var(--gold);
+  padding:6px;
+}
+.couple-photo-fallback{
+  width:168px;height:168px;border-radius:50%;
+  margin:0 auto 22px;
+  border:1px solid var(--gold);
+  padding:6px;
+  display:flex;align-items:center;justify-content:center;
+}
+.couple-photo-fallback div{
+  width:100%;height:100%;border-radius:50%;
+  background:var(--bg-alt);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:44px;color:var(--sage);
+}
+.couple-name{font-size:28px;margin-bottom:8px;}
+.couple-role{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.couple-parents{font-size:14px;color:var(--ink-soft);line-height:1.8;}
+.couple-and{
+  text-align:center;font-family:var(--font-display);font-style:italic;
+  font-size:24px;color:var(--gold);
+}
+
+/* =========================================================================
+   5. ACARA (TAB AKAD / RESEPSI)
+   ========================================================================= */
+.event-tabs{display:flex;justify-content:center;gap:10px;margin-bottom:34px;}
+.event-tab{
+  padding:10px 22px;border:1px solid var(--sage);border-radius:999px;
+  font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--sage);
+  transition:all .25s ease;
+}
+.event-tab.active{background:var(--sage);color:var(--bg);}
+.event-panel{display:none;text-align:center;}
+.event-panel.active{display:block;}
+.event-card{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:38px 26px;
+}
+.event-day{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.event-date{font-family:var(--font-display);font-size:32px;color:var(--sage-dark);margin-bottom:18px;}
+.event-time,.event-place{font-size:14px;color:var(--ink-soft);line-height:1.8;margin-bottom:4px;}
+.event-actions{margin-top:26px;display:flex;flex-direction:column;gap:12px;}
+.btn-outline{
+  border:1px solid var(--sage);color:var(--sage-dark);
+  padding:12px 20px;border-radius:6px;
+  font-size:13px;letter-spacing:.05em;
+  transition:background .25s ease,color .25s ease;
+}
+.btn-outline:hover{background:var(--sage);color:var(--bg);}
+
+/* =========================================================================
+   6. COUNTDOWN
+   ========================================================================= */
+.countdown-grid{display:flex;justify-content:center;gap:14px;}
+.countdown-item{
+  background:var(--white);border:1px solid var(--line);
+  border-radius:6px;
+  width:74px;padding:16px 0;
+  text-align:center;
+}
+.countdown-num{font-family:var(--font-display);font-size:30px;color:var(--sage-dark);}
+.countdown-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;}
+
+/* =========================================================================
+   7. GALERI
+   ========================================================================= */
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.gallery-grid img, .gallery-fallback{
+  width:100%;aspect-ratio:1/1.15;object-fit:cover;border-radius:4px;cursor:pointer;
+}
+.gallery-fallback{
+  background:var(--bg-alt);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);color:var(--sage);font-size:12px;text-align:center;padding:6px;
+}
+#lightbox{
+  position:fixed;inset:0;background:rgba(20,20,15,.92);z-index:2000;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+#lightbox img{max-height:85vh;border-radius:4px;}
+#lightbox .close-lb{position:absolute;top:24px;right:24px;color:#fff;font-size:28px;}
+  .vidku{width:100%;aspect-ratio:1/1.15;object-fit:cover;border-radius:15px;cursor:pointer;padding:8px;}
+
+/* =========================================================================
+   8. LOKASI
+   ========================================================================= */
+.map-frame{
+  width:100%;height:260px;border:0;border-radius:6px;margin-bottom:20px;
+  filter:grayscale(15%);
+}
+
+/* =========================================================================
+   9. RSVP & UCAPAN
+   ========================================================================= 
+.form-field{margin-bottom:16px;}
+.form-field label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+.form-field input,.form-field select,.form-field textarea{
+  width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:6px;
+  background:var(--white);font-family:var(--font-body);font-size:14px;color:var(--ink);
+}
+.form-field textarea{resize:vertical;min-height:80px;}
+.btn-submit{
+  width:100%;background:var(--sage);color:var(--bg);padding:14px;border-radius:6px;
+  font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-top:6px;
+  transition:background .25s ease;
+}
+.btn-submit:hover{background:var(--sage-dark);}
+.note-small{font-size:11px;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.6;}
+
+.wish-list{margin-top:38px;display:flex;flex-direction:column;gap:14px;max-height:320px;overflow-y:auto;padding-right:4px;}
+.wish-item{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:16px 18px;}
+.wish-name{font-size:14px;font-weight:500;color:var(--sage-dark);}
+.wish-status{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--gold);margin-left:8px;}
+.wish-text{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+.wish-empty{text-align:center;font-size:13px;color:var(--ink-soft);padding:20px 0;}*/
+
+/* =========================================================================
+   10. AMPLOP DIGITAL
+   ========================================================================= */
+
+/* =========================================================================
+   11. FOOTER
+   ========================================================================= */
+#footer{
+  text-align:center;padding:70px 32px;background:var(--sage-dark);color:var(--bg);
+}
+#footer .footer-names{font-family:var(--font-display);font-size:30px;margin-bottom:10px;}
+#footer p{font-size:13px;color:rgba(250,247,240,.7);line-height:1.8;}
+
+@media (max-width:380px){
+  .hero-names{font-size:46px;}
+  .cover-names{font-size:38px;}
+  .countdown-item{width:64px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================================================================
+     LAYAR SAMPUL (AMPLOP PEMBUKA)
+     ====================================================================== -->
+<div id="cover">
+  <div class="cover-eyebrow">The Wedding Of</div>
+  <h1 class="cover-names" id="coverNames"><!-- diisi otomatis lewat JS --></h1>
+  <div class="cover-date" id="coverDate"></div>
+  <div class="cover-to">Kepada Yth. Bapak/Ibu/Saudara/i</div>
+  <div class="cover-guest" id="coverGuest">Tamu Undangan</div>
+  <button class="btn-open" id="btnOpen">
+    Buka Undangan
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </button>
+</div>
+
+<div class="page">
+
+  <!-- ====================================================================
+       HERO
+       ==================================================================== -->
+  <section id="hero">
+    <div class="hero-eyebrow">Undangan Pernikahan</div>
+    <h1 class="hero-names" id="heroNames"></h1>
+    <div class="hero-date" id="heroDate"></div>
+    <p class="hero-quote" id="heroQuote"></p>
+  </section>
+
+  <!-- ====================================================================
+       MEMPELAI
+       ==================================================================== -->
+  <section class="section" id="mempelai">
+    <svg class="leaf-divider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22c0-8 4-14 8-16-2 6-2 12-8 16Z"/><path d="M12 22c0-8-4-14-8-16 2 6 2 12 8 16Z"/><path d="M12 4v18"/></svg>
+    <div class="eyebrow">Mempelai</div>
+    <h2>Kedua Mempelai</h2>
+    <div class="couple-wrap">
+      <div class="couple-card" id="groomCard"></div>
+      <div class="couple-and">&</div>
+      <div class="couple-card" id="brideCard"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       ACARA
+       ==================================================================== -->
+  <section class="section section-alt" id="acara">
+    <svg class="leaf-divider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22c0-8 4-14 8-16-2 6-2 12-8 16Z"/><path d="M12 22c0-8-4-14-8-16 2 6 2 12 8 16Z"/><path d="M12 4v18"/></svg>
+    <div class="eyebrow">Waktu &amp; Tempat</div>
+    <h2>Acara</h2>
+    <p class="lede">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir.</p>
+    <div class="event-tabs" id="eventTabs"></div>
+    <div id="eventPanels"></div>
+  </section>
+
+  <!-- ====================================================================
+       COUNTDOWN
+       ==================================================================== -->
+  <section class="section" id="countdown-section">
+    <div class="eyebrow">Menuju Hari Bahagia</div>
+    <h2>Hitung Mundur</h2>
+    <div class="countdown-grid" id="countdown">
+      <div class="countdown-item"><div class="countdown-num" id="cd-days">00</div><div class="countdown-label">Hari</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-hours">00</div><div class="countdown-label">Jam</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-mins">00</div><div class="countdown-label">Menit</div></div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-secs">00</div><div class="countdown-label">Detik</div></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       GALERI
+       ==================================================================== -->
+  <section class="section section-alt" id="galeri">
+    <svg class="leaf-divider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22c0-8 4-14 8-16-2 6-2 12-8 16Z"/><path d="M12 22c0-8-4-14-8-16 2 6 2 12 8 16Z"/><path d="M12 4v18"/></svg>
+    <div class="eyebrow">Galeri</div>
+    <h2>Momen Kami (Picture)</h2>
+    <div class="gallery-grid" id="galleryGrid"></div>
+   <h2></h2>
+    
+    <h2>Momen Kami (video)</h2>
+    <>
+   <video autoplay muted loop playsinline width="360" height="450" class="vidku" >
+  <source src="jalanjalanjajan.mp4" type="video/mp4">
+</video>
+   <video autoplay muted loop playsinline width="360" height="450" class="vidku" >
+  <source src="sf-story.mp4" type="video/mp4">
+</video>
+
+  </section>
+
+  <!-- ====================================================================
+       LOKASI
+       ==================================================================== -->
+  <section class="section" id="lokasi">
+    <div class="eyebrow">Lokasi</div>
+    <h2>Peta &amp; Alamat</h2>
+    <p class="lede" id="locationAddress"></p>
+    <iframe class="map-frame" id="mapFrame" loading="lazy" allowfullscreen></iframe>
+    <a class="btn-outline" style="display:block;text-align:center" id="mapLink" target="_blank">Buka di Google Maps</a>
+  </section>
+
+  <!-- ====================================================================
+       RSVP
+       ====================================================================
+  <section class="section section-alt" id="rsvp">
+    <svg class="leaf-divider" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 22c0-8 4-14 8-16-2 6-2 12-8 16Z"/><path d="M12 22c0-8-4-14-8-16 2 6 2 12 8 16Z"/><path d="M12 4v18"/></svg>
+    <div class="eyebrow">RSVP</div>
+    <h2>Konfirmasi Kehadiran</h2>
+    <form id="rsvpForm">
+      <div class="form-field">
+        <label for="rsvpName">Nama</label>
+        <input type="text" id="rsvpName" required placeholder="Nama lengkap Anda">
+      </div>
+      <div class="form-field">
+        <label for="rsvpStatus">Kehadiran</label>
+        <select id="rsvpStatus">
+          <option value="Hadir">Hadir</option>
+          <option value="Tidak Hadir">Tidak Hadir</option>
+          <option value="Masih Ragu">Masih Ragu</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="rsvpGuests">Jumlah Tamu</label>
+        <input type="number" id="rsvpGuests" min="1" max="10" value="1">
+      </div>
+      <button type="submit" class="btn-submit">Kirim Konfirmasi</button>
+      <p class="note-small">Konfirmasi tersimpan di perangkat ini. Lihat catatan teknis di source code untuk menghubungkan ke Google Sheets/Form agar data tamu terkumpul di satu tempat.</p>
+    </form>
+  </section> -->
+
+  <!-- ====================================================================
+       UCAPAN & DOA
+       ====================================================================
+  <section class="section" id="ucapan">
+    <div class="eyebrow">Ucapan</div>
+    <h2>Ucapan &amp; Doa</h2>
+    <form id="wishForm">
+      <div class="form-field">
+        <label for="wishName">Nama</label>
+        <input type="text" id="wishName" required placeholder="Nama Anda">
+      </div>
+      <div class="form-field">
+        <label for="wishText">Ucapan &amp; Doa</label>
+        <textarea id="wishText" required placeholder="Tuliskan ucapan dan doa terbaik Anda"></textarea>
+      </div>
+      <button type="submit" class="btn-submit" onclick="return confirm('Apakah Anda yakin ingin mengirim data ini?');" alert="Data berhasil dikirim">Kirim Ucapan</button>
+    </form>
+    <div class="wish-list" id="wishList"></div>
+  </section> -->
+
+  <!-- ====================================================================
+       AMPLOP DIGITAL
+       ==================================================================== -->
+
+  <!-- ===============================================================
